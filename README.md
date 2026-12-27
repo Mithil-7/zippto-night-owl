@@ -38,3 +38,5 @@ flowchart TD
     H --> L["app.py: Streamlit dashboard"]
     G --> L
 ```
+
+License: [LICENSE](https://github.com/Mithil-7/zippto-night-owl/blob/main/LICENSE)
