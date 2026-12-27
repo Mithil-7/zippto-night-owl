@@ -6,7 +6,7 @@
 - CFO memo: [report/cfo_memo.pdf](report/cfo_memo.pdf)
 - Answers and queries: [answers.md](answers.md)
 - AI judgment: [AI_JUDGMENT.md](AI_JUDGMENT.md)
-- Live dashboard: ADD_STREAMLIT_LINK_HERE
+- Live dashboard: [STREAMLIT_LINK_HERE](https://zippto-night-owl-application-mithil.streamlit.app/)
 
 ## Run
 ```
