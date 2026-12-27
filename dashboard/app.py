@@ -1,4 +1,4 @@
-import pathlib, pandas as pd, plotly.express as px, streamlit as st
+import pathlib, re, pandas as pd, plotly.express as px, plotly.graph_objects as go, streamlit as st
 
 st.set_page_config(page_title="Zippto Night Owl", layout="wide")
 HERE = pathlib.Path(__file__).parent
@@ -14,8 +14,53 @@ def load():
     return d
 
 d = load()
+
+def answer(q):
+    names = {"margin": "Margin per order", "aov": "AOV", "average order": "AOV", "on-time": "On-time %", "on time": "On-time %",
+             "repeat": "Repeat rate %", "refund": "Refund rate %", "gmv": "GMV", "order": "Orders"}
+    metric = next((v for k, v in names.items() if k in q), None)
+    if metric is None:
+        st.info("I couldn't find a metric in that. Try: orders, GMV, AOV, margin, on-time, repeat or refund."); return
+    g, used = d, []
+    cities = [c for c in d.city.unique() if c.lower() in q]
+    if cities:
+        g = g[g.city.isin(cities)]; used += cities
+    if re.search(r"\bnight\b", q) and not re.search(r"\bday\b", q):
+        g = g[g.night]; used.append("night")
+    elif re.search(r"\bday\b", q) and not re.search(r"\bnight\b", q):
+        g = g[~g.night]; used.append("day")
+    for word, name in [("free", "free_delivery"), ("control", "control")]:
+        if word in q and not ("free" in q and "control" in q):
+            if word in q:
+                g = g[g.experiment_group == name]; used.append(name)
+    wk = re.search(r"week (\d+)", q)
+    if wk:
+        g = g[g.week == int(wk[1])]; used.append(f"week {wk[1]}")
+    elif "launch" in q:
+        g = g[g.week >= 9]; used.append("since launch")
+    by = [col for key, col in [("city", "city"), ("week", "week"), ("hour", "hour_ist"), ("group", "experiment_group")]
+          if re.search(rf"(by|per|each) {key}", q)]
+    if re.search("night (vs|and|versus) day|day (vs|and|versus) night", q):
+        by.append("night")
+    if "free" in q and "control" in q:
+        by.append("experiment_group")
+    if g.empty:
+        st.info("No orders match that."); return
+    def value(x):
+        if metric == "Refund rate %":
+            return 100*x.refund_amount.sum()/x.gmv.sum()
+        return metrics(x)[metric]
+    st.caption("Filters used: " + (", ".join(used) or "none (all 16 weeks)"))
+    if by:
+        out = pd.DataFrame([{**dict(zip(by, k)), metric: value(x)} for k, x in g.groupby(by)])
+        st.dataframe(out.round(2), hide_index=True)
+    else:
+        st.metric(metric, f"{value(g):,.2f}")
 st.title("Zippto Night Owl")
 st.caption("Cleaned, delivered orders. Times in IST. Night = 00:00-04:00. Night delivery launched 28 Sep 2026 (week 9).")
+
+st.error("**Decision: stop free night delivery.** Night orders lose ₹21.52 each after store cost, and the free-delivery "
+         "lift in night orders fell from 36.6% (week 9) to 0.0% (week 16).")
 
 sb = st.sidebar
 city = sb.multiselect("City", sorted(d.city.unique()), default=sorted(d.city.unique()))
@@ -43,7 +88,31 @@ for col, (k, v) in zip(st.columns(6), m.items()):
 st.caption("Margin = 22% of (GMV - discount) + delivery fee - rider - ₹7 packaging - night store cost. "
            "Repeat rate = customers in the current selection with 2+ orders. Refunds are not deducted from margin (per cost sheet).")
 
-t1, t2, t3, t4 = st.tabs(["Weekly trend", "Drill-down", "Experiment", "Night forecast"])
+t0, t1, t2, t3, t4, t5 = st.tabs(["Night vs day margin", "Weekly trend", "Drill-down", "Experiment", "Night forecast", "Ask the data"])
+with t0:
+    st.write("How one order's margin builds up, since launch. Uses the city picker below only.")
+    ec = pd.read_csv(HERE.parent/"outputs/economics_by_city.csv")
+    one = st.selectbox("City", ["All cities"] + sorted(ec.city.unique()), key="wf")
+    for col, b in zip(st.columns(2), ["night", "day"]):
+        r = ec[(ec.band == b) & ((ec.city == one) | (one == "All cities"))]
+        a = lambda c: (r[c]*r.orders).sum()/r.orders.sum()
+        steps = [a("net_revenue"), -a("rider"), -a("packaging"), -a("night_store")]
+        fig = go.Figure(go.Waterfall(x=["Net revenue", "Rider", "Packaging", "Night store", "Margin"],
+              y=steps + [0], measure=["relative"]*4 + ["total"],
+              text=[f"₹{v:,.0f}" for v in steps + [a("cm_per_order")]], textposition="outside"))
+        fig.update_layout(title=f"{b.title()} order", yaxis_range=[-70, 175])
+        col.plotly_chart(fig, width="stretch")
+    st.write("**What would change the result?** Contribution over 8 weeks, in ₹. The two-store column assumes 80% of orders are kept.")
+    st.dataframe(pd.read_csv(HERE.parent/"outputs/scenarios.csv"), hide_index=True)
+
+with t5:
+    st.write("Ask about orders, GMV, AOV, margin, on-time, repeat rate or refund rate. Add a city, night or day, "
+             "free or control, a week number, or 'by city / week / hour'. This is keyword matching, not a language model. "
+             "It searches all 16 weeks unless you say 'since launch' or name a week, and ignores the sidebar.")
+    ask = st.text_input("Question", "night margin by city since launch")
+    if ask:
+        answer(ask.lower())
+
 with t1:
     w = f.assign(band=f.night.map({True:"night", False:"day"})).groupby(["week","band"]).agg(
         Orders=("gmv","size"), GMV=("gmv","sum"), AOV=("gmv","mean"), **{"Margin per order":("margin","mean"),
