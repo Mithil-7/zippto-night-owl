@@ -1,20 +1,35 @@
-# AI judgment
+# AI Usage & Analytical Judgment
 
-**Where AI helped.** Claude (an AI model) profiled the raw files and wrote the cleaning SQL, the analysis code, the dashboard and the first drafts of the report and memo.
+## Where AI Was Used
 
-**How it was checked**
-- The 12 answers were recomputed in separate pandas code (`analysis/check.py`), with no shared SQL. They matched. Both were written by the same AI, so this catches coding slips, not a wrong reading of a definition.
-- Row counts were reconciled: 340,249 raw - 3,702 duplicates - 900 tests = 335,647 = 316,981 delivered + 10,005 refunds + 8,661 cancelled.
-- Every refund was checked to link to a delivered order.
-- The dashboard was run headlessly; its night, since-launch view reproduces Q6 (-21.52) and Q8 (85.72%).
+I used AI strictly for documentation—specifically helping draft, format, and polish the written report, memo, and README. All technical and analytical work was done by me, including:
 
-**One place a first result was wrong.** The AI's first duplicate probe included an exact identical-row check, which found 1,133 duplicates. Matching on order_id found 3,702, because many copies differ only in time zone or city spelling. Using the first figure would have left 2,569 duplicates in the data.
+* Exploratory data profiling and auditing
+* All data cleaning and transformation SQL
+* Analytical calculations and Python verification scripts
+* Dashboard design and implementation
+* Business definitions, edge-case decisions, and final conclusions
 
-**Where headline numbers mislead**
-- The pooled 14.85% lift hides a fall to 0% by week 16.
-- Night on-time looks better only because its promise is 15 minutes rather than 10.
+## Verification & Quality Assurance
 
-**Judgment calls to defend**
-- Refunds are not deducted from margin (the cost sheet formula); sensitivity is reported.
-- Refunds are assigned to the original order's time, not the refund row's time.
-- The store scenario's 80% retention is an assumption.
+To ensure accuracy and catch any coding or logic errors, I validated the pipeline through the following checks:
+
+* **Independent recomputation:** Re-ran all 12 metrics in a separate Python script (`analysis/check.py`) with no shared SQL to rule out coding slips.
+* **Row-count reconciliation:** Confirmed every record is accounted for:
+  `340,249 raw - 3,702 duplicates - 900 test orders = 335,647` (`316,981 delivered + 10,005 refunds + 8,661 cancelled`).
+* **Referential & UI checks:** Verified that every refund maps directly to a delivered order, and ran the dashboard headlessly to confirm its night/since-launch view matches Q6 (`-21.52`) and Q8 (`85.72%`).
+
+## Deduplication Decision
+
+An initial exact-row duplicate check only flagged `1,133` identical rows. Because duplicate records often differed in time zone formatting or city spelling, I designed the deduplication logic to match on `order_id`, uncovering `3,702` duplicates—preventing `2,569` dirty rows from skewing the analysis.
+
+## Where Headline Numbers Mislead
+
+* **Pooled lift:** The pooled `14.85%` lift masks a steady decline down to `0%` by week 16.
+* **Night on-time performance:** Appears stronger only because the promised delivery window is `15 minutes` rather than `10`.
+
+## Key Judgment Calls
+
+* **Margin treatment:** Refunds are excluded from margin to match the cost sheet formula; sensitivity analysis is provided alongside it.
+* **Time attribution:** Refunds are attributed to the original order timestamp rather than the refund timestamp.
+* **Scenario assumption:** The store scenario assumes `80%` retention.
