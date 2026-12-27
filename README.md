@@ -18,3 +18,23 @@ streamlit run dashboard/app.py
 ```
 
 Raw data is not committed. `dashboard/data/orders.parquet` is a cleaned extract so the hosted dashboard can run.
+
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Dataset ZIP"] --> B["common.py: load data"]
+    B --> C["01_clean.sql: clean data"]
+    C --> D["02_answers.sql: 12 questions"]
+    C --> E["run.py: economics and experiment"]
+    D --> E
+    E --> F["answers.md"]
+    E --> G["outputs CSVs"]
+    E --> H["dashboard/data"]
+    B --> I["check.py: cross-check"]
+    G --> J["make_docs.py"]
+    J --> K["Report and CFO memo PDFs"]
+    H --> L["app.py: Streamlit dashboard"]
+    G --> L
+```
