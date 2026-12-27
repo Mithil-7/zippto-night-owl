@@ -1,0 +1,11 @@
+issue_or_step,fix,rows
+Raw rows,-,340249
+"UTC timestamps (legacy_pos, suffix Z)",+5:30 to IST,102224
+Non-standard city spellings,mapped to 4 names,102359
+Duplicate rows (same order_id),kept one,3702
+  of which cross-system (app + legacy_pos),,1547
+Test orders (after de-duplication),removed,900
+Rows after de-duplication and tests,-,335647
+"Refund rows (negative, '-R' id)",linked to the original order,10005
+Cancelled orders,excluded from metrics,8661
+Delivered orders (analysis table),-,316981

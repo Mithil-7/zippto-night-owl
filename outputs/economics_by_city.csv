@@ -1,0 +1,9 @@
+city,band,orders,gmv,discount,net_revenue,rider,packaging,night_store,cm_per_order
+Bengaluru,night,10070,477.3,10.7,114.4,58.0,7.0,51.2,-1.77
+Gurugram,night,5239,471.4,10.9,112.7,58.0,7.0,98.3,-50.65
+Hyderabad,night,5061,478.2,11.1,114.7,58.0,7.0,101.8,-52.14
+Mumbai,night,8973,472.9,10.8,113.0,58.0,7.0,57.4,-9.41
+Bengaluru,day,48679,574.4,11.7,138.8,34.8,7.0,0.0,96.98
+Gurugram,day,25770,577.5,11.9,139.4,34.8,7.0,0.0,97.63
+Hyderabad,day,25581,575.1,11.8,138.9,34.8,7.0,0.0,97.14
+Mumbai,day,44353,575.1,11.6,139.0,34.8,7.0,0.0,97.14

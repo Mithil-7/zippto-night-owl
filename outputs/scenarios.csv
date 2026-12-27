@@ -1,0 +1,5 @@
+city,actual_loss_or_profit,all_pay_fee,orders_per_store_night,breakeven_orders_per_store_night,two_stores_80pct_orders_kept,all_free
+Bengaluru,-17816,75430,42.6,37.2,214904,-109314
+Gurugram,-265380,-226502,21.1,37.7,-26642,-304977
+Hyderabad,-263896,-210871,21.5,36.3,-14137,-316978
+Mumbai,-84422,-6086,36.7,37.1,149691,-161126

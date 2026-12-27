@@ -1,0 +1,10 @@
+check,control,free_delivery,p_value
+Users (SRM test vs 50/50),20902.0,21098.0,0.339
+pre_orders,3.4141,3.4076,0.826
+pre_aov,578.4925,575.664,0.134
+pre_promo,0.1842,0.1815,0.314
+tenure_days,256.5688,253.6172,0.009
+share in Bengaluru (joint chi-square),0.3406,0.3439,0.492
+share in Gurugram (joint chi-square),0.1817,0.1767,0.492
+share in Hyderabad (joint chi-square),0.1785,0.1767,0.492
+share in Mumbai (joint chi-square),0.2992,0.3027,0.492
