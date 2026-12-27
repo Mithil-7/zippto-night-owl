@@ -1,9 +1,9 @@
 duckdb
-pandas
+pandas>=2.2
 numpy
 scipy
-streamlit>=1.50
-plotly
+streamlit==1.69.0
+plotly==7.3.0
 pyarrow
 matplotlib
 reportlab
